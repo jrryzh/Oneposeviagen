@@ -609,8 +609,15 @@ def select_point(original_img: str, sel_pix: list, evt: gr.SelectData, objects):
         # Draw mask overlay on display image
         if o_masks:
             mask = o_masks[0][0]
+            
+            # 🔧 修复: 确保mask转换为numpy数组
+            if hasattr(mask, 'detach'):  # 检查是否为torch张量
+                mask_np = mask.detach().cpu().numpy()
+            else:
+                mask_np = mask
+            
             overlay = display_img.copy()
-            overlay[mask.squeeze()!=0] = [20, 60, 200]  # Light blue
+            overlay[mask_np.squeeze()!=0] = [20, 60, 200]  # Light blue
             display_img = cv2.addWeighted(overlay, 0.6, display_img, 0.4, 0)
             
             # Save mask for tracking
@@ -622,7 +629,13 @@ def select_point(original_img: str, sel_pix: list, evt: gr.SelectData, objects):
         if object_id not in objects:
             objects[object_id] = {"points": [], "mask": None, "color": plt.get_cmap("tab10")(len(objects) % 10)[:3]}
         objects[object_id]["points"].append((x, y, point_type))
-        objects[object_id]["mask"] = mask > 0.0
+        
+        # 🔧 修复: 确保mask比较操作在numpy数组上进行
+        if hasattr(mask, 'detach'):  # 检查是否为torch张量
+            mask_for_storage = mask.detach().cpu().numpy()
+        else:
+            mask_for_storage = mask
+        objects[object_id]["mask"] = mask_for_storage > 0.0
 
         return display_img, new_sel_pix, objects
         

@@ -149,11 +149,27 @@ def sample_camera_poses(radius, num_samples, num_up_samples=4, device='cpu'):
     return torch.tensor(np.array(camera_poses), device=device)
 
 def render_image(mesh, camera_poses, width=640, height=480, fov=1, device='cpu'):
+    # import ipdb; ipdb.set_trace()
     camera_poses = torch.tensor(camera_poses, device=device)
     if len(camera_poses.shape) == 2:
         camera_poses = camera_poses[None, :]
     # Render and save images from different camera poses
-    mesh = load_objs_as_meshes([mesh], device=device)
+    # try:
+    #     mesh = load_objs_as_meshes([mesh], device=device)
+    # except Exception as e:
+    #     print(f"Error loading mesh: {e}")
+    #     torch.set_default_tensor_type(torch.FloatTensor)
+    #     mesh = load_objs_as_meshes([mesh], device=device)
+    # JINYU:
+    # 确保默认张量是 CPU FloatTensor
+    torch.set_default_tensor_type(torch.FloatTensor)
+    # if hasattr(torch, "set_default_device"):
+    #     torch.set_default_device("cpu")
+    # 然后再加载
+    mesh = load_objs_as_meshes([mesh], device='cpu')
+    # 如果需要在 GPU 渲染，再整体搬过去
+    mesh = mesh.to(device)
+        
     R = camera_poses[:, :3, :3]
     T = camera_poses[:, 3, :3]
     num_poses = camera_poses.shape[0]

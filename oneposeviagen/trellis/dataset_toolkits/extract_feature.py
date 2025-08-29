@@ -75,8 +75,8 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(opt.output_dir, f'features_{subset_name}', feature_name), exist_ok=True)
 
     # load model
-    dinov2_model = torch.hub.load(os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'), opt.model, source='local',pretrained=True)
-    # dinov2_model = torch.hub.load('facebookresearch/dinov2', opt.model)
+    # dinov2_model = torch.hub.load(os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'), opt.model, source='local',pretrained=True)
+    dinov2_model = torch.hub.load('facebookresearch/dinov2', opt.model)
     dinov2_model.eval().cuda()
     transform = transforms.Compose([
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
